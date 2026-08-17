@@ -47,6 +47,11 @@ export async function verifySessionToken(token: string | undefined): Promise<boo
   return diff === 0;
 }
 
+/** Which required env vars are missing. Empty array means the server is configured. */
+export function missingAuthEnv(): string[] {
+  return ["ADMIN_PASSWORD", "AUTH_SECRET"].filter((name) => !process.env[name]);
+}
+
 export function checkPassword(input: string): boolean {
   const expected = process.env.ADMIN_PASSWORD;
   if (!expected) throw new Error("Missing ADMIN_PASSWORD");

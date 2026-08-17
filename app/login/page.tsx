@@ -1,9 +1,9 @@
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; missing?: string }>;
 }) {
-  const { error, next } = await searchParams;
+  const { error, next, missing } = await searchParams;
 
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
@@ -20,7 +20,16 @@ export default async function LoginPage({
           placeholder="Password"
           className="field mt-8 text-center"
         />
-        {error ? <p className="mt-3 text-sm text-red-400">Wrong password.</p> : null}
+        {error === "config" ? (
+          <p className="mt-3 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-left text-sm text-amber-300">
+            Server not configured — missing environment variable
+            {missing?.includes(",") ? "s" : ""}: <strong>{missing}</strong>. Set{" "}
+            {missing?.includes(",") ? "them" : "it"} in Vercel → Settings → Environment Variables
+            (Production), then redeploy.
+          </p>
+        ) : error ? (
+          <p className="mt-3 text-sm text-red-400">Wrong password.</p>
+        ) : null}
 
         <button
           type="submit"

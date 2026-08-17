@@ -1,10 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, checkPassword, createSessionToken } from "@/lib/auth";
+import { SESSION_COOKIE, checkPassword, createSessionToken, missingAuthEnv } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   const form = await request.formData();
   const password = String(form.get("password") ?? "");
   const next = String(form.get("next") ?? "/");
+
+  // Without these the handler would throw and the browser would show a bare
+  // "page isn't working" with no clue that env vars are the cause.
+  const missing = missingAuthEnv();
+  if (missing.length) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = `?error=config&missing=${encodeURIComponent(missing.join(","))}`;
+    return NextResponse.redirect(url, { status: 303 });
+  }
 
   if (!checkPassword(password)) {
     const url = request.nextUrl.clone();
